@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Для тебя</title>
+    <title>Для тебя — роза раскрывается</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500&family=Rubik:wght@400;600&display=swap');
 
@@ -31,7 +31,7 @@
             position: relative;
             width: 100%;
             max-width: 520px;
-            height: 430px;
+            height: 440px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -95,7 +95,6 @@
 
         .code-content .keyword { color: #c678dd; }
         .code-content .func { color: #61afef; }
-        .code-content .str { color: #98c379; }
     </style>
 </head>
 <body>
@@ -124,85 +123,134 @@
     <script>
         const canvas = document.getElementById('bloomCanvas');
         const ctx = canvas.getContext('2d');
-        const W = 520, H = 430;
+        const W = 520, H = 440;
         canvas.width = W;
         canvas.height = H;
 
         const WORDS = ["для тебя", "тебя*для", "*тебя*", "для*тебя", "тебя:для"];
-        const particles = [];
-        const N = 520;
 
-        // форма бутона/сердца из слов
-        function heartShape(t) {
-            const x = 16 * Math.pow(Math.sin(t), 3);
-            const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
-            return { x, y };
+        // Точка лепестка с учётом прогресса раскрытия bloom (0..1)
+        function rosePetalPoint(layer, i, u, v, bloom) {
+            const angle = i * 2.399963 + layer * 0.7;
+
+            // В начале (bloom=0) лепестки собраны в бутон; при bloom=1 раскрыты
+            const radius = (0.08 + layer * 0.11 + u * 0.22) * (0.35 + 0.65 * bloom);
+            const petalWidth = Math.sin(Math.PI * u) * (0.06 + layer * 0.025) * (0.4 + 0.6 * bloom);
+
+            const spread = angle + v * petalWidth * 3.2;
+            const r = radius + v * petalWidth;
+
+            const x = Math.cos(spread) * r;
+            const z = Math.sin(spread) * r;
+
+            // Бутон вытянут вверх при bloom=0, раскрывается вниз при bloom=1
+            const height = (1 - Math.abs(v)) * u * (0.18 + layer * 0.04) - 0.28 * (1 - bloom * 0.35);
+            const y = height + Math.sin(u * Math.PI) * 0.08;
+
+            const depth = z + Math.cos(spread) * 0.15;
+
+            return { x, y, z, depth };
         }
+
+        const particles = [];
+        const LAYERS = 9;
+        const PETALS = 11;
 
         function init() {
             particles.length = 0;
-            const scale = 10.2;
-            for (let i = 0; i < N; i++) {
-                const t = (i / N) * Math.PI * 2;
-                const p = heartShape(t);
-                const inner = Math.random() * 0.85 + 0.15;
-                const r = Math.sqrt(inner);
-                const x = W/2 + p.x * scale * r;
-                const y = H/2 + p.y * scale * r;
-                particles.push({
-                    bx: x,
-                    by: y,
-                    x,
-                    y,
-                    z: Math.random(),
-                    word: WORDS[(Math.random() * WORDS.length) | 0],
-                    size: 7 + Math.random() * 5,
-                    alpha: 0.35 + Math.random() * 0.65,
-                    phase: Math.random() * Math.PI * 2,
-                    speed: 0.008 + Math.random() * 0.018
-                });
+            for (let layer = 0; layer < LAYERS; layer++) {
+                for (let i = 0; i < PETALS; i++) {
+                    for (let u = 0; u < 1; u += 0.16) {
+                        const v = (Math.random() * 2 - 1) * 0.85;
+                        particles.push({
+                            layer, i, u, v,
+                            word: WORDS[(Math.random() * WORDS.length) | 0],
+                            size: 6 + Math.random() * 4,
+                            alpha: 0.25 + Math.random() * 0.75,
+                            phase: Math.random() * Math.PI * 2,
+                            delay: layer * 0.045 + Math.random() * 0.18
+                        });
+                    }
+                }
             }
         }
 
-        let time = 0;
-        function draw() {
-            ctx.clearRect(0, 0, W, H);
-            time += 1;
+        let startTime = null;
+        let yaw = 0;
 
-            // мягкое свечение
-            const g = ctx.createRadialGradient(W/2, H/2, 20, W/2, H/2, 230);
-            g.addColorStop(0, 'rgba(255, 40, 110, 0.12)');
+        function draw(now) {
+            if (!startTime) startTime = now;
+            const elapsed = (now - startTime) / 1000;
+
+            // Раскрытие занимает ~6 секунд, потом остаётся раскрытой
+            const bloom = Math.min(1, elapsed / 6);
+            const easedBloom = 1 - Math.pow(1 - bloom, 3); // easeOutCubic
+
+            ctx.clearRect(0, 0, W, H);
+            yaw += 0.012;
+
+            const g = ctx.createRadialGradient(W/2, H/2, 10, W/2, H/2, 240);
+            g.addColorStop(0, 'rgba(255, 30, 100, 0.16)');
             g.addColorStop(1, 'rgba(0, 0, 0, 0)');
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, W, H);
 
-            // сортировка по z (эффект глубины)
-            const sorted = particles.slice().sort((a, b) => a.z - b.z);
+            const scale = 260;
 
-            sorted.forEach(p => {
-                const pulse = Math.sin(time * p.speed + p.phase) * 2.2;
-                const wave = Math.sin(time * 0.015 + p.phase) * 3;
+            const projected = particles.map(p => {
+                // Локальный прогресс с задержкой по слоям
+                const local = Math.max(0, Math.min(1, (elapsed - p.delay) / 3.5));
+                const localEased = 1 - Math.pow(1 - local, 3);
+                const b = easedBloom * localEased;
 
-                ctx.font = `bold ${p.size}px 'Rubik', sans-serif`;
+                const pt = rosePetalPoint(p.layer, p.i, p.u, p.v, b);
+
+                const cos = Math.cos(yaw), sin = Math.sin(yaw);
+                const rx = pt.x * cos - pt.z * sin;
+                const rz = pt.x * sin + pt.z * cos;
+
+                const persp = 1 / (1 + rz * 0.35);
+                const sx = W/2 + rx * scale * persp;
+                const sy = H/2 + pt.y * scale * persp - 20;
+
+                return {
+                    ...p,
+                    sx, sy,
+                    depth: rz,
+                    persp,
+                    appear: localEased
+                };
+            });
+
+            projected.sort((a, b) => a.depth - b.depth);
+
+            projected.forEach(p => {
+                if (p.appear <= 0.01) return;
+
+                const pulse = Math.sin(yaw * 2 + p.phase) * 1.5;
+                const size = p.size * p.persp * (0.5 + 0.5 * p.appear);
+
+                ctx.font = `bold ${size}px 'Rubik', sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
 
-                const glow = Math.floor(170 + Math.sin(time * 0.03 + p.phase) * 70);
-                ctx.fillStyle = `rgba(255, ${glow}, ${glow + 35}, ${p.alpha})`;
+                const bright = Math.floor(170 + Math.sin(yaw * 2 + p.phase) * 70);
+                ctx.fillStyle = `rgba(255, ${bright}, ${bright + 30}, ${p.alpha * p.persp * p.appear})`;
 
-                ctx.fillText(p.word, p.x + pulse + wave, p.y + pulse * 0.6 + wave * 0.3);
+                ctx.fillText(p.word, p.sx + pulse, p.sy);
             });
 
             requestAnimationFrame(draw);
         }
 
         init();
-        draw();
+        requestAnimationFrame(draw);
 
-        // перезапуск по клику
+        // Клик — заново раскрыть
         canvas.addEventListener('click', () => {
-            time = 0;
             init();
+            startTime = null;
+            yaw = 0;
         });
     </script>
 </body>
