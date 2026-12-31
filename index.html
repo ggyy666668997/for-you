@@ -1,263 +1,209 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Для тебя — роза</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #050305;
-    color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 100vh;
-    overflow: hidden;
-    user-select: none;
-  }
-  .top-label {
-    margin-top: 22px;
-    font-size: 17px;
-    color: #d6c8cd;
-    letter-spacing: 1px;
-  }
-  .bloom-container {
-    width: 100%;
-    max-width: 480px;
-    height: 56vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-  canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: pointer;
-  }
-  .code-block {
-    background: #121214;
-    border: 1px solid #28282c;
-    border-radius: 12px;
-    width: 90%;
-    max-width: 430px;
-    padding: 14px 16px;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: 11.5px;
-    color: #a9b7c6;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.7);
-    margin-bottom: 26px;
-    overflow: hidden;
-  }
-  .code-header {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin-bottom: 10px;
-    color: #6e6e73;
-    font-size: 11px;
-  }
-  .dot { width: 9px; height: 9px; border-radius: 50%; }
-  .red { background: #ff5f56; }
-  .yellow { background: #ffbd2e; }
-  .green { background: #27c93f; }
-  .code-line {
-    display: flex;
-    gap: 10px;
-    white-space: nowrap;
-    line-height: 1.55;
-  }
-  .line-num { color: #4a4a4f; width: 18px; text-align: right; }
-  .code-content { color: #e06c75; }
-  .kw { color: #c678dd; }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500&family=Rubik:wght@400;600&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #050305;
+            color: #fff;
+            font-family: 'Rubik', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .top-label {
+            margin-top: 16px;
+            font-size: 16px;
+            color: #c9c1c4;
+            letter-spacing: 0.3px;
+        }
+
+        .bloom-container {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            height: 430px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 6px;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .code-block {
+            background: #131314;
+            border: 1px solid #2a2a2c;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 450px;
+            padding: 15px;
+            box-sizing: border-box;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: #a9b7c6;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .code-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            color: #666;
+            font-size: 11px;
+        }
+
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .red { background: #ff5f56; }
+        .yellow { background: #ffbd2e; }
+        .green { background: #27c93f; }
+
+        .code-line {
+            display: flex;
+            gap: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            line-height: 1.6;
+        }
+
+        .line-num {
+            color: #4a4a4a;
+            width: 20px;
+            text-align: right;
+            user-select: none;
+        }
+
+        .code-content {
+            color: #e06c75;
+        }
+
+        .code-content .keyword { color: #c678dd; }
+        .code-content .func { color: #61afef; }
+        .code-content .str { color: #98c379; }
+    </style>
 </head>
 <body>
 
-  <div class="top-label">для тебя:|</div>
+    <div class="top-label">для тебя:|</div>
 
-  <div class="bloom-container">
-    <canvas id="bloomCanvas"></canvas>
-  </div>
-
-  <div class="code-block">
-    <div class="code-header">
-      <div class="dot red"></div>
-      <div class="dot yellow"></div>
-      <div class="dot green"></div>
-      <span>bloom.py - main()</span>
+    <div class="bloom-container">
+        <canvas id="bloomCanvas"></canvas>
     </div>
-    <div class="code-line"><span class="line-num">23</span><span class="code-content">    <span class="kw">for</span> i <span class="kw">in</span> range(k):</span></div>
-    <div class="code-line"><span class="line-num">24</span><span class="code-content">        <span class="kw">for</span> u, v <span class="kw">in</span> grid(16, 13):</span></div>
-    <div class="code-line"><span class="line-num">25</span><span class="code-content">            p, n = petal(layer, i, u, v, bloom), r</span></div>
-    <div class="code-line"><span class="line-num">26</span><span class="code-content">            x, y, depth = project(p, yaw=t * 0.4)</span></div>
-    <div class="code-line"><span class="line-num">27</span><span class="code-content">            <span class="kw">if</span> depth &lt; zbuf[y][x]:</span></div>
-    <div class="code-line"><span class="line-num">28</span><span class="code-content">                zbuf[y][x] = depth</span></div>
-  </div>
 
-<script>
-const canvas = document.getElementById('bloomCanvas');
-const ctx = canvas.getContext('2d');
-const PHRASE = "для•тебя•";
+    <div class="code-block">
+        <div class="code-header">
+            <div class="dot red"></div>
+            <div class="dot yellow"></div>
+            <div class="dot green"></div>
+            <span>bloom.py - main()</span>
+        </div>
+        <div class="code-line"><span class="line-num">23</span><span class="code-content">    <span class="keyword">for</span> i <span class="keyword">in</span> range(k):</span></div>
+        <div class="code-line"><span class="line-num">24</span><span class="code-content">        <span class="keyword">for</span> u, v <span class="keyword">in</span> grid(16, 13):</span></div>
+        <div class="code-line"><span class="line-num">25</span><span class="code-content">            p, n = petal(layer, i, u, v, bloom), r</span></div>
+        <div class="code-line"><span class="line-num">26</span><span class="code-content">            x, y, depth = project(p, yaw=t * 0.</span></div>
+        <div class="code-line"><span class="line-num">27</span><span class="code-content">            <span class="keyword">if</span> depth &lt; zbuf[y][x]:</span></div>
+        <div class="code-line"><span class="line-num">28</span><span class="code-content">                zbuf[y][x] = depth</span></div>
+    </div>
 
-let W, H, dpr;
-function resize() {
-  const rect = canvas.parentElement.getBoundingClientRect();
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = rect.width;
-  H = rect.height;
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-window.addEventListener('resize', resize);
-resize();
+    <script>
+        const canvas = document.getElementById('bloomCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 520, H = 430;
+        canvas.width = W;
+        canvas.height = H;
 
-// Палитра розы: тёмно-бордовый в складках и нежно-розовый на краях лепестков
-function getRoseColor(shade) {
-  shade = Math.max(0, Math.min(1, shade));
-  if (shade < 0.22) return "#330512";
-  if (shade < 0.38) return "#6b0c27";
-  if (shade < 0.55) return "#ad1743";
-  if (shade < 0.72) return "#e63267";
-  if (shade < 0.86) return "#ff6996";
-  if (shade < 0.94) return "#ffa6c1";
-  return "#ffe3ec";
-}
+        const WORDS = ["для тебя", "тебя*для", "*тебя*", "для*тебя", "тебя:для"];
+        const particles = [];
+        const N = 520;
 
-// 40 лепестков по спирали Фибоначчи (золотой угол)
-const TOTAL_PETALS = 40;
-const petals = Array.from({ length: TOTAL_PETALS }, (_, i) => {
-  const t = i / (TOTAL_PETALS - 1);
-  return {
-    t,
-    phi0: i * 2.3999632,
-    maxTilt: 0.16 + 1.12 * Math.pow(t, 1.15),
-    baseRad: 0.12 + 1.05 * Math.pow(t, 0.85),
-    yBase: 0.82 - 1.12 * Math.pow(t, 1.05),
-    scale: 0.42 + 0.72 * Math.pow(t, 0.75)
-  };
-});
-
-let startTime = performance.now();
-let yaw = 0;
-
-function draw(now) {
-  const elapsed = (now - startTime) / 1000;
-  // Плавное распускание из закрытого бутона (0.28 -> 0.96) за 5.5 сек + лёгкое дыхание
-  const openRaw = Math.min(1, elapsed / 5.5);
-  const eased = 1 - Math.pow(1 - openRaw, 3);
-  const bloom = 0.28 + 0.68 * eased + 0.04 * Math.sin(elapsed * 1.1);
-
-  yaw += 0.012;
-  ctx.clearRect(0, 0, W, H);
-
-  // Мягкое розовое свечение за цветком
-  const glow = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, Math.min(W, H) * 0.45);
-  glow.addColorStop(0, 'rgba(255, 45, 110, 0.16)');
-  glow.addColorStop(1, 'rgba(5, 3, 5, 0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
-
-  const cols = 60;
-  const rows = 46;
-  const cellW = Math.min((W * 0.92) / cols, (H * 0.94) / (rows * 1.14));
-  const cellH = cellW * 1.14;
-  const offsetX = (W - cols * cellW) * 0.5;
-  const offsetY = (H - rows * cellH) * 0.5;
-
-  const zBuf = new Float32Array(cols * rows).fill(-1e9);
-  const sBuf = new Float32Array(cols * rows);
-  const chBuf = new Array(cols * rows).fill("");
-
-  const scaleProj = 17.5;
-  const cx = cols * 0.5;
-  const cy = rows * 0.52;
-
-  for (let i = 0; i < TOTAL_PETALS; i++) {
-    const P = petals[i];
-    const tilt = P.maxTilt * bloom;
-
-    for (let iu = 0; iu < 20; iu++) {
-      const u = iu / 19;
-      const sinPiU = Math.sin(Math.PI * u);
-      const wProfile = Math.sin(Math.PI * Math.pow(u, 0.70));
-      // Верхний край лепестка слегка отгибается наружу при раскрытии
-      const curlOut = (u > 0.7 && bloom > 0.55)
-        ? Math.pow((u - 0.7) / 0.3, 1.5) * 0.24 * ((bloom - 0.55) / 0.45)
-        : 0;
-
-      for (let iv = -11; iv <= 11; iv++) {
-        const v = iv / 11;
-        const v2 = v * v;
-        const dPhi = v * wProfile * (0.64 + 0.22 * P.t);
-        const cup = 0.22 * sinPiU * (1 - v2) - 0.15 * v2 * u + curlOut * (1 - 0.35 * v2);
-
-        const r = (P.baseRad * (0.14 + 0.92 * u) * Math.sin(tilt + 0.32 * u) + cup) * P.scale;
-        const y = P.yBase + (P.baseRad * (0.14 + 0.92 * u) * Math.cos(tilt + 0.32 * u) - 0.22 * v2 * u - curlOut * 0.35) * P.scale;
-        const phi = P.phi0 + dPhi;
-
-        const x = r * Math.cos(phi);
-        const z = r * Math.sin(phi);
-
-        const xr = x * Math.cos(yaw) - z * Math.sin(yaw);
-        const zr = x * Math.sin(yaw) + z * Math.cos(yaw);
-
-        const persp = 2.9 / (zr + 3.4);
-        const sx = Math.floor(cx + xr * scaleProj * persp);
-        const sy = Math.floor(cy - y * scaleProj * persp);
-
-        if (sx >= 0 && sx < cols && sy >= 0 && sy < rows) {
-          const idx = sy * cols + sx;
-          if (zr > zBuf[idx]) {
-            zBuf[idx] = zr;
-
-            const rim = Math.pow(u, 1.55) * (1 - 0.20 * v2);
-            const depth = 0.18 + 0.82 * Math.pow(u, 0.82);
-            const side = Math.cos(phi + yaw - 0.65) * 0.34 + 0.66;
-            const shade = side * depth * (0.44 + 0.78 * rim) * (0.48 + 0.52 * P.t);
-
-            sBuf[idx] = shade;
-            chBuf[idx] = shade < 0.11 ? "" : PHRASE[(sx + sy * 2) % PHRASE.length];
-          }
+        // форма бутона/сердца из слов
+        function heartShape(t) {
+            const x = 16 * Math.pow(Math.sin(t), 3);
+            const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
+            return { x, y };
         }
-      }
-    }
-  }
 
-  ctx.font = `bold ${Math.max(8, Math.floor(cellH * 0.96))}px "Courier New", monospace`;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
+        function init() {
+            particles.length = 0;
+            const scale = 10.2;
+            for (let i = 0; i < N; i++) {
+                const t = (i / N) * Math.PI * 2;
+                const p = heartShape(t);
+                const inner = Math.random() * 0.85 + 0.15;
+                const r = Math.sqrt(inner);
+                const x = W/2 + p.x * scale * r;
+                const y = H/2 + p.y * scale * r;
+                particles.push({
+                    bx: x,
+                    by: y,
+                    x,
+                    y,
+                    z: Math.random(),
+                    word: WORDS[(Math.random() * WORDS.length) | 0],
+                    size: 7 + Math.random() * 5,
+                    alpha: 0.35 + Math.random() * 0.65,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.008 + Math.random() * 0.018
+                });
+            }
+        }
 
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const idx = y * cols + x;
-      const ch = chBuf[idx];
-      if (!ch) continue;
-      const s = sBuf[idx];
-      ctx.fillStyle = getRoseColor(s);
-      if (s > 0.80) {
-        ctx.shadowColor = "rgba(255, 145, 185, 0.8)";
-        ctx.shadowBlur = 6;
-      } else {
-        ctx.shadowBlur = 0;
-      }
-      ctx.fillText(ch, offsetX + (x + 0.5) * cellW, offsetY + (y + 0.5) * cellH);
-    }
-  }
+        let time = 0;
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+            time += 1;
 
-  requestAnimationFrame(draw);
-}
+            // мягкое свечение
+            const g = ctx.createRadialGradient(W/2, H/2, 20, W/2, H/2, 230);
+            g.addColorStop(0, 'rgba(255, 40, 110, 0.12)');
+            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
 
-requestAnimationFrame(draw);
+            // сортировка по z (эффект глубины)
+            const sorted = particles.slice().sort((a, b) => a.z - b.z);
 
-// По клику на розу она снова собирается в бутон и плавно распускается заново
-canvas.addEventListener('click', () => {
-  startTime = performance.now();
-});
-</script>
+            sorted.forEach(p => {
+                const pulse = Math.sin(time * p.speed + p.phase) * 2.2;
+                const wave = Math.sin(time * 0.015 + p.phase) * 3;
+
+                ctx.font = `bold ${p.size}px 'Rubik', sans-serif`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                const glow = Math.floor(170 + Math.sin(time * 0.03 + p.phase) * 70);
+                ctx.fillStyle = `rgba(255, ${glow}, ${glow + 35}, ${p.alpha})`;
+
+                ctx.fillText(p.word, p.x + pulse + wave, p.y + pulse * 0.6 + wave * 0.3);
+            });
+
+            requestAnimationFrame(draw);
+        }
+
+        init();
+        draw();
+
+        // перезапуск по клику
+        canvas.addEventListener('click', () => {
+            time = 0;
+            init();
+        });
+    </script>
 </body>
 </html>
