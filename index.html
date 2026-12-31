@@ -4,36 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Для тебя</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link rel="preconnect" href="https://gstatic.com" crossorigin>
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%;
     height: 100%;
-    background: radial-gradient(circle at 50% 42%, #1a0710 0%, #070509 78%);
+    background: radial-gradient(circle at 50% 38%, #210814 0%, #060408 75%);
     overflow: hidden;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     font-family: 'Courier New', Courier, monospace;
     touch-action: none;
     user-select: none;
   }
   .container {
     width: 100%;
-    max-width: 440px;
+    max-width: 460px;
     height: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 12px 14px 28px;
     position: relative;
   }
   #rose-wrap {
     width: 100%;
-    height: 52%;
+    height: 58%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -45,36 +47,37 @@
   }
   .caption {
     font-family: 'Caveat', cursive;
-    color: #f0dfe5;
-    font-size: clamp(22px, 6vw, 27px);
-    line-height: 1.25;
+    font-weight: 500;
+    color: #f5e6eb;
+    font-size: clamp(24px, 6.5vw, 30px);
+    line-height: 1.2;
     text-align: center;
-    margin-top: 4px;
-    padding: 0 12px;
-    text-shadow: 0 0 14px rgba(255, 130, 175, 0.35);
+    margin-top: -6px;
+    padding: 0 10px;
+    text-shadow: 0 0 14px rgba(255, 130, 175, 0.4);
     z-index: 2;
   }
   .title-word {
     font-family: 'Caveat', cursive;
     font-weight: 700;
-    color: #ff6b8b;
-    font-size: clamp(38px, 10vw, 48px);
-    margin-top: 10px;
-    text-shadow: 0 0 18px rgba(255, 90, 130, 0.55);
+    color: #ff668c;
+    font-size: clamp(42px, 11vw, 54px);
+    margin-top: 8px;
+    text-shadow: 0 0 22px rgba(255, 85, 135, 0.7);
     z-index: 2;
   }
   .actions {
     display: flex;
     gap: 32px;
-    margin-top: 18px;
+    margin-top: 12px;
     z-index: 2;
   }
   .btn {
     background: none;
     border: none;
     font-family: 'Caveat', cursive;
-    color: #a8999f;
-    font-size: 24px;
+    color: #b5a3aa;
+    font-size: 26px;
     cursor: pointer;
     transition: color 0.2s, transform 0.15s;
   }
@@ -116,39 +119,38 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
-// Палитра с глубоким бордовым и яркими розово-белыми бликами на краях лепестков
 function shadeToColor(s) {
   s = Math.max(0, Math.min(1, s));
-  if (s < 0.22) return "#330512";
-  if (s < 0.38) return "#6b0c27";
-  if (s < 0.55) return "#ad1743";
-  if (s < 0.72) return "#e63267";
-  if (s < 0.86) return "#ff6996";
-  if (s < 0.94) return "#ffa6c1";
-  return "#ffe3ec";
+  if (s < 0.20) return "#3b0615";
+  if (s < 0.36) return "#780d2c";
+  if (s < 0.52) return "#bd1948";
+  if (s < 0.70) return "#f0356b";
+  if (s < 0.85) return "#ff6e99";
+  if (s < 0.94) return "#ffabc4";
+  return "#ffe6ee";
 }
 
+// 42 лепестка по спирали с плотной сердцевиной и широкими внешними лепестками
 const petals = [];
-const totalPetals = 36;
+const totalPetals = 42;
 for (let i = 0; i < totalPetals; i++) {
   const t = i / (totalPetals - 1);
   petals.push({
     t,
     phi0: i * 2.3999632,
-    tilt: 0.16 + 1.08 * Math.pow(t, 1.15),
-    rad: 0.10 + 0.94 * Math.pow(t, 0.88),
-    yBase: 0.72 - 1.04 * Math.pow(t, 1.05),
-    scale: 0.42 + 0.66 * Math.pow(t, 0.75)
+    tilt: 0.18 + 1.15 * Math.pow(t, 1.12),
+    rad: 0.14 + 1.15 * Math.pow(t, 0.85),
+    yBase: 0.78 - 1.12 * Math.pow(t, 1.02),
+    scale: 0.48 + 0.75 * Math.pow(t, 0.72)
   });
 }
 
-// Парящие фоновые сердечки вокруг розы
-const hearts = Array.from({ length: 14 }, () => ({
+const hearts = Array.from({ length: 16 }, () => ({
   x: Math.random(),
   y: Math.random(),
-  size: 8 + Math.random() * 7,
+  size: 9 + Math.random() * 8,
   speed: 0.0006 + Math.random() * 0.001,
-  alpha: 0.12 + Math.random() * 0.22
+  alpha: 0.14 + Math.random() * 0.24
 }));
 
 let userYaw = 0, isDragging = false, lastX = 0;
@@ -160,34 +162,32 @@ window.addEventListener("pointermove", e => {
 });
 window.addEventListener("pointerup", () => { isDragging = false; });
 
-let time = 0.2;
+let time = 1.2;
 document.getElementById("replayBtn").addEventListener("click", () => {
-  time = 0.15;
+  time = 0.2;
   userYaw = 0;
 });
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
 
-  // Рисуем мягкие сердечки на фоне
   hearts.forEach(h => {
     h.y -= h.speed;
     if (h.y < -0.05) { h.y = 1.05; h.x = Math.random(); }
-    ctx.fillStyle = `rgba(235, 130, 165, ${h.alpha})`;
+    ctx.fillStyle = `rgba(240, 130, 170, ${h.alpha})`;
     ctx.font = `${h.size}px sans-serif`;
     ctx.fillText("♥", h.x * W, h.y * H);
   });
 
-  // Плавное распускание при открытии и лёгкое дыхание бутона
-  const openProgress = Math.min(1, time * 0.45);
-  const bloom = (0.35 + 0.58 * (1 - Math.pow(1 - openProgress, 3))) + 0.07 * Math.sin(time * 0.8);
-  const yaw = time * 0.38 + userYaw;
+  const openProgress = Math.min(1, time * 0.55);
+  const bloom = (0.45 + 0.52 * (1 - Math.pow(1 - openProgress, 3))) + 0.05 * Math.sin(time * 0.8);
+  const yaw = time * 0.36 + userYaw;
 
-  const roseSize = Math.min(W * 0.92, H * 0.95);
-  const cols = 64;
+  // Привязываем ширину сетки к 96% ширины экрана, чтобы роза была крупной и сочной
+  const cols = 60;
   const rows = 44;
-  const cellW = roseSize / cols;
-  const cellH = cellW * 1.12;
+  const cellW = (W * 0.96) / cols;
+  const cellH = Math.min(cellW * 1.15, (H * 0.96) / rows);
 
   const offsetX = (W - cols * cellW) * 0.5;
   const offsetY = (H - rows * cellH) * 0.5;
@@ -196,9 +196,9 @@ function draw() {
   const sBuf = new Float32Array(cols * rows);
   const chBuf = new Array(cols * rows).fill("");
 
-  const scaleProj = 16.8;
+  const scaleProj = 18.2;
   const cx = cols * 0.5;
-  const cy = rows * 0.52;
+  const cy = rows * 0.51;
 
   for (let i = 0; i < totalPetals; i++) {
     const P = petals[i];
@@ -207,16 +207,16 @@ function draw() {
     for (let iu = 0; iu < 22; iu++) {
       const u = iu / 21;
       const sinPiU = Math.sin(Math.PI * u);
-      const wProfile = Math.sin(Math.PI * Math.pow(u, 0.72));
+      const wProfile = Math.sin(Math.PI * Math.pow(u, 0.70));
 
       for (let iv = -12; iv <= 12; iv++) {
         const v = iv / 12;
         const v2 = v * v;
-        const dPhi = v * wProfile * (0.62 + 0.22 * P.t);
-        const cup = 0.22 * sinPiU * (1 - v2) - 0.14 * v2 * u;
+        const dPhi = v * wProfile * (0.66 + 0.24 * P.t);
+        const cup = 0.24 * sinPiU * (1 - v2) - 0.15 * v2 * u;
 
-        const r = (P.rad * (0.14 + 0.92 * u) * Math.sin(tilt + 0.34 * u) + cup) * P.scale;
-        const y = P.yBase + (P.rad * (0.14 + 0.92 * u) * Math.cos(tilt + 0.34 * u) - 0.22 * v2 * u) * P.scale;
+        const r = (P.rad * (0.15 + 0.94 * u) * Math.sin(tilt + 0.35 * u) + cup) * P.scale;
+        const y = P.yBase + (P.rad * (0.15 + 0.94 * u) * Math.cos(tilt + 0.35 * u) - 0.24 * v2 * u) * P.scale;
         const phi = P.phi0 + dPhi;
 
         const x = r * Math.cos(phi);
@@ -225,7 +225,7 @@ function draw() {
         const xr = x * Math.cos(yaw) - z * Math.sin(yaw);
         const zr = x * Math.sin(yaw) + z * Math.cos(yaw);
 
-        const persp = 2.8 / (zr + 3.4);
+        const persp = 2.9 / (zr + 3.3);
         const sx = Math.floor(cx + xr * scaleProj * persp);
         const sy = Math.floor(cy - y * scaleProj * persp);
 
@@ -234,20 +234,20 @@ function draw() {
           if (zr > zBuf[idx]) {
             zBuf[idx] = zr;
 
-            const rim = Math.pow(u, 1.65) * (1 - 0.22 * v2);
-            const depth = 0.16 + 0.84 * Math.pow(u, 0.85);
+            const rim = Math.pow(u, 1.55) * (1 - 0.20 * v2);
+            const depth = 0.18 + 0.82 * Math.pow(u, 0.82);
             const side = Math.cos(phi + yaw - 0.65) * 0.34 + 0.66;
-            const shade = side * depth * (0.42 + 0.78 * rim) * (0.48 + 0.52 * P.t);
+            const shade = side * depth * (0.44 + 0.78 * rim) * (0.50 + 0.50 * P.t);
 
             sBuf[idx] = shade;
-            chBuf[idx] = shade < 0.12 ? "" : PHRASE[(sx + sy * 2) % PHRASE.length];
+            chBuf[idx] = shade < 0.11 ? "" : PHRASE[(sx + sy * 2) % PHRASE.length];
           }
         }
       }
     }
   }
 
-  ctx.font = `bold ${Math.max(7, Math.floor(cellH * 0.96))}px "Courier New", monospace`;
+  ctx.font = `bold ${Math.max(8, Math.floor(cellH * 0.98))}px "Courier New", monospace`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
@@ -258,9 +258,9 @@ function draw() {
       if (!ch) continue;
       const s = sBuf[idx];
       ctx.fillStyle = shadeToColor(s);
-      if (s > 0.82) {
-        ctx.shadowColor = "rgba(255, 160, 195, 0.75)";
-        ctx.shadowBlur = 7;
+      if (s > 0.78) {
+        ctx.shadowColor = "rgba(255, 145, 185, 0.85)";
+        ctx.shadowBlur = 8;
       } else {
         ctx.shadowBlur = 0;
       }
