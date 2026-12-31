@@ -4,12 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Для тебя</title>
+<link href="https://googleapis.com" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%;
     height: 100%;
-    background: #060508;
+    background: radial-gradient(circle at 50% 42%, #1a0710 0%, #070509 78%);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -17,27 +18,85 @@
     justify-content: center;
     font-family: 'Courier New', Courier, monospace;
     touch-action: none;
-  }
-  #header {
-    position: absolute;
-    top: 10%;
-    color: #e6ccd4;
-    font-size: 20px;
-    letter-spacing: 3px;
     user-select: none;
-    pointer-events: none;
-    z-index: 2;
+  }
+  .container {
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    position: relative;
+  }
+  #rose-wrap {
+    width: 100%;
+    height: 52%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   canvas {
     display: block;
     width: 100%;
     height: 100%;
   }
+  .caption {
+    font-family: 'Caveat', cursive;
+    color: #f0dfe5;
+    font-size: clamp(22px, 6vw, 27px);
+    line-height: 1.25;
+    text-align: center;
+    margin-top: 4px;
+    padding: 0 12px;
+    text-shadow: 0 0 14px rgba(255, 130, 175, 0.35);
+    z-index: 2;
+  }
+  .title-word {
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    color: #ff6b8b;
+    font-size: clamp(38px, 10vw, 48px);
+    margin-top: 10px;
+    text-shadow: 0 0 18px rgba(255, 90, 130, 0.55);
+    z-index: 2;
+  }
+  .actions {
+    display: flex;
+    gap: 32px;
+    margin-top: 18px;
+    z-index: 2;
+  }
+  .btn {
+    background: none;
+    border: none;
+    font-family: 'Caveat', cursive;
+    color: #a8999f;
+    font-size: 24px;
+    cursor: pointer;
+    transition: color 0.2s, transform 0.15s;
+  }
+  .btn:active {
+    color: #ff85a2;
+    transform: scale(0.95);
+  }
 </style>
 </head>
 <body>
-  <div id="header">для тебя:|</div>
-  <canvas id="c"></canvas>
+  <div class="container">
+    <div id="rose-wrap">
+      <canvas id="c"></canvas>
+    </div>
+    <div class="caption">
+      Спасибо за твои голубые глазки. На протяжении всего времени они меня радовали.
+    </div>
+    <div class="title-word">Для тебя</div>
+    <div class="actions">
+      <button class="btn" id="replayBtn">Ещё раз</button>
+    </div>
+  </div>
 
 <script>
 const PHRASE = "для•тебя•";
@@ -46,9 +105,10 @@ const ctx = canvas.getContext("2d");
 
 let W, H, dpr;
 function resize() {
+  const rect = canvas.parentElement.getBoundingClientRect();
   dpr = Math.min(window.devicePixelRatio || 1, 2);
-  W = window.innerWidth;
-  H = window.innerHeight;
+  W = rect.width;
+  H = rect.height;
   canvas.width = W * dpr;
   canvas.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -56,63 +116,87 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
+// Палитра с глубоким бордовым и яркими розово-белыми бликами на краях лепестков
 function shadeToColor(s) {
   s = Math.max(0, Math.min(1, s));
-  if (s < 0.25) return "#380614";
-  if (s < 0.42) return "#6e0e29";
-  if (s < 0.58) return "#ab1842";
-  if (s < 0.74) return "#e03163";
-  if (s < 0.88) return "#f75e8b";
-  return "#ffa8c2";
+  if (s < 0.22) return "#330512";
+  if (s < 0.38) return "#6b0c27";
+  if (s < 0.55) return "#ad1743";
+  if (s < 0.72) return "#e63267";
+  if (s < 0.86) return "#ff6996";
+  if (s < 0.94) return "#ffa6c1";
+  return "#ffe3ec";
 }
 
-// 32 лепестка по спирали Фибоначчи — плотный, аккуратный бутон
 const petals = [];
-const totalPetals = 34;
+const totalPetals = 36;
 for (let i = 0; i < totalPetals; i++) {
   const t = i / (totalPetals - 1);
   petals.push({
     t,
     phi0: i * 2.3999632,
-    tilt: 0.16 + 1.05 * Math.pow(t, 1.15),
-    rad: 0.10 + 0.92 * Math.pow(t, 0.88),
-    yBase: 0.72 - 1.02 * Math.pow(t, 1.05),
-    scale: 0.42 + 0.65 * Math.pow(t, 0.75)
+    tilt: 0.16 + 1.08 * Math.pow(t, 1.15),
+    rad: 0.10 + 0.94 * Math.pow(t, 0.88),
+    yBase: 0.72 - 1.04 * Math.pow(t, 1.05),
+    scale: 0.42 + 0.66 * Math.pow(t, 0.75)
   });
 }
 
+// Парящие фоновые сердечки вокруг розы
+const hearts = Array.from({ length: 14 }, () => ({
+  x: Math.random(),
+  y: Math.random(),
+  size: 8 + Math.random() * 7,
+  speed: 0.0006 + Math.random() * 0.001,
+  alpha: 0.12 + Math.random() * 0.22
+}));
+
 let userYaw = 0, isDragging = false, lastX = 0;
-window.addEventListener("pointerdown", e => { isDragging = true; lastX = e.clientX; });
+canvas.addEventListener("pointerdown", e => { isDragging = true; lastX = e.clientX; });
 window.addEventListener("pointermove", e => {
   if (!isDragging) return;
-  userYaw += (e.clientX - lastX) * 0.008;
+  userYaw += (e.clientX - lastX) * 0.009;
   lastX = e.clientX;
 });
 window.addEventListener("pointerup", () => { isDragging = false; });
 
-let time = 1.6;
+let time = 0.2;
+document.getElementById("replayBtn").addEventListener("click", () => {
+  time = 0.15;
+  userYaw = 0;
+});
 
 function draw() {
   ctx.clearRect(0, 0, W, H);
 
-  const bloom = 0.76 + 0.24 * (0.5 - 0.5 * Math.cos(time * 0.5));
-  const yaw = time * 0.35 + userYaw;
+  // Рисуем мягкие сердечки на фоне
+  hearts.forEach(h => {
+    h.y -= h.speed;
+    if (h.y < -0.05) { h.y = 1.05; h.x = Math.random(); }
+    ctx.fillStyle = `rgba(235, 130, 165, ${h.alpha})`;
+    ctx.font = `${h.size}px sans-serif`;
+    ctx.fillText("♥", h.x * W, h.y * H);
+  });
 
-  // Фиксируем компактную сетку, чтобы бутон всегда целиком помещался в экран с отступами
-  const roseSize = Math.min(W * 0.88, H * 0.58);
+  // Плавное распускание при открытии и лёгкое дыхание бутона
+  const openProgress = Math.min(1, time * 0.45);
+  const bloom = (0.35 + 0.58 * (1 - Math.pow(1 - openProgress, 3))) + 0.07 * Math.sin(time * 0.8);
+  const yaw = time * 0.38 + userYaw;
+
+  const roseSize = Math.min(W * 0.92, H * 0.95);
   const cols = 64;
   const rows = 44;
   const cellW = roseSize / cols;
-  const cellH = cellW * 1.15;
+  const cellH = cellW * 1.12;
 
   const offsetX = (W - cols * cellW) * 0.5;
-  const offsetY = (H - rows * cellH) * 0.54;
+  const offsetY = (H - rows * cellH) * 0.5;
 
   const zBuf = new Float32Array(cols * rows).fill(-1e9);
   const sBuf = new Float32Array(cols * rows);
   const chBuf = new Array(cols * rows).fill("");
 
-  const scaleProj = 16.5;
+  const scaleProj = 16.8;
   const cx = cols * 0.5;
   const cy = rows * 0.52;
 
@@ -129,7 +213,6 @@ function draw() {
         const v = iv / 12;
         const v2 = v * v;
         const dPhi = v * wProfile * (0.62 + 0.22 * P.t);
-        // Чашеобразный лепесток, загнутый внутрь бутона
         const cup = 0.22 * sinPiU * (1 - v2) - 0.14 * v2 * u;
 
         const r = (P.rad * (0.14 + 0.92 * u) * Math.sin(tilt + 0.34 * u) + cup) * P.scale;
@@ -151,21 +234,20 @@ function draw() {
           if (zr > zBuf[idx]) {
             zBuf[idx] = zr;
 
-            // Светлая кромка по верхнему краю каждого лепестка и тёмная глубина внутри
-            const rim = Math.pow(u, 1.55) * (1 - 0.25 * v2);
-            const depth = 0.18 + 0.82 * Math.pow(u, 0.85);
-            const side = Math.cos(phi + yaw - 0.65) * 0.32 + 0.68;
-            const shade = side * depth * (0.42 + 0.72 * rim) * (0.48 + 0.52 * P.t);
+            const rim = Math.pow(u, 1.65) * (1 - 0.22 * v2);
+            const depth = 0.16 + 0.84 * Math.pow(u, 0.85);
+            const side = Math.cos(phi + yaw - 0.65) * 0.34 + 0.66;
+            const shade = side * depth * (0.42 + 0.78 * rim) * (0.48 + 0.52 * P.t);
 
             sBuf[idx] = shade;
-            chBuf[idx] = shade < 0.13 ? "" : PHRASE[(sx + sy * 2) % PHRASE.length];
+            chBuf[idx] = shade < 0.12 ? "" : PHRASE[(sx + sy * 2) % PHRASE.length];
           }
         }
       }
     }
   }
 
-  ctx.font = `bold ${Math.max(7, Math.floor(cellH * 0.95))}px "Courier New", monospace`;
+  ctx.font = `bold ${Math.max(7, Math.floor(cellH * 0.96))}px "Courier New", monospace`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
@@ -174,7 +256,14 @@ function draw() {
       const idx = y * cols + x;
       const ch = chBuf[idx];
       if (!ch) continue;
-      ctx.fillStyle = shadeToColor(sBuf[idx]);
+      const s = sBuf[idx];
+      ctx.fillStyle = shadeToColor(s);
+      if (s > 0.82) {
+        ctx.shadowColor = "rgba(255, 160, 195, 0.75)";
+        ctx.shadowBlur = 7;
+      } else {
+        ctx.shadowBlur = 0;
+      }
       ctx.fillText(ch, offsetX + (x + 0.5) * cellW, offsetY + (y + 0.5) * cellH);
     }
   }
