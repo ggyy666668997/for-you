@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Конец</title>
+    <title>Для тебя</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=JetBrains+Mono:wght@400;500&family=Rubik:wght@400;600&display=swap');
 
         body {
             margin: 0;
             padding: 0;
-            background-color: #0b0609;
+            background: #050305;
             color: #fff;
             font-family: 'Rubik', sans-serif;
             display: flex;
@@ -18,108 +18,29 @@
             align-items: center;
             min-height: 100vh;
             overflow-x: hidden;
-            background-image: radial-gradient(circle at 50% 30%, #240c16 0%, #0b0609 70%);
         }
 
-        .achievement {
-            background: #2b2b2b;
-            border: 2px solid #555;
-            padding: 12px 25px;
-            border-radius: 4px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            margin-top: 20px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-            width: 90%;
-            max-width: 450px;
-            box-sizing: border-box;
-            z-index: 10;
+        .top-label {
+            margin-top: 16px;
+            font-size: 16px;
+            color: #c9c1c4;
+            letter-spacing: 0.3px;
         }
 
-        .achievement-icon {
-            width: 32px;
-            height: 32px;
-            background: #e91e63;
-            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
-            box-shadow: 0 0 10px #e91e63;
-            flex-shrink: 0;
-        }
-
-        .achievement-text h4 {
-            margin: 0;
-            color: #fdd835;
-            font-size: 14px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .achievement-text p {
-            margin: 2px 0 0 0;
-            font-size: 15px;
-            font-weight: 600;
-        }
-
-        .heart-container {
+        .bloom-container {
             position: relative;
             width: 100%;
-            max-width: 500px;
-            height: 400px;
+            max-width: 520px;
+            height: 430px;
             display: flex;
             justify-content: center;
             align-items: center;
-            margin-top: -10px;
+            margin-top: 6px;
         }
 
         canvas {
             width: 100%;
             height: 100%;
-        }
-
-        .content {
-            text-align: center;
-            z-index: 10;
-            margin-top: -20px;
-            padding: 0 20px;
-        }
-
-        .quote {
-            font-family: 'Caveat', cursive;
-            font-size: 22px;
-            line-height: 1.4;
-            color: #d7c7cd;
-            margin-bottom: 20px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-        }
-
-        .end-title {
-            font-family: 'Caveat', cursive;
-            font-size: 48px;
-            color: #f06292;
-            margin: 10px 0 20px 0;
-            text-shadow: 0 0 15px rgba(240, 98, 146, 0.6);
-        }
-
-        .buttons {
-            display: flex;
-            gap: 30px;
-            justify-content: center;
-            margin-bottom: 30px;
-        }
-
-        .btn {
-            background: none;
-            border: none;
-            color: #b0a0a5;
-            font-family: 'Caveat', cursive;
-            font-size: 24px;
-            cursor: pointer;
-            transition: color 0.2s, transform 0.2s;
-        }
-
-        .btn:hover {
-            color: #fff;
-            transform: scale(1.05);
         }
 
         .code-block {
@@ -171,36 +92,18 @@
         .code-content {
             color: #e06c75;
         }
-        
+
         .code-content .keyword { color: #c678dd; }
-        .code-content .number { color: #d19a66; }
         .code-content .func { color: #61afef; }
+        .code-content .str { color: #98c379; }
     </style>
 </head>
 <body>
 
-    <div class="achievement">
-        <div class="achievement-icon"></div>
-        <div class="achievement-text">
-            <h4>Достижение получено!</h4>
-            <p>Конец</p>
-        </div>
-    </div>
+    <div class="top-label">для тебя:|</div>
 
-    <div class="heart-container">
-        <canvas id="heartCanvas"></canvas>
-    </div>
-
-    <div class="content">
-        <div class="quote">
-            Спасибо за твои голубые глазки. На<br>
-            протяжении всего времени они меня радовали.
-        </div>
-        <div class="end-title">Конец</div>
-        <div class="buttons">
-            <button class="btn" onclick="resetAnimation()">Ещё раз</button>
-            <button class="btn" onclick="goBack()">Назад</button>
-        </div>
+    <div class="bloom-container">
+        <canvas id="bloomCanvas"></canvas>
     </div>
 
     <div class="code-block">
@@ -208,104 +111,99 @@
             <div class="dot red"></div>
             <div class="dot yellow"></div>
             <div class="dot green"></div>
-            <span>bloom.js - main()</span>
+            <span>bloom.py - main()</span>
         </div>
-        <div class="code-line"><span class="line-num">23</span><span class="code-content">let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*v<span class="keyword">...</span></span></div>
-        <div class="code-line"><span class="line-num">24</span><span class="code-content">const n=(Math.hypot(nx,ny,nz)||1)*(nz&lt;0?-<span class="keyword">...</span></span></div>
-        <div class="code-line"><span class="line-num">25</span><span class="code-content">const diffuse=Math.max(0,-.5*nx-.6*ny+.62<span class="keyword">...</span></span></div>
-        <div class="code-line"><span class="line-num">26</span><span class="code-content">let lit=.04+.7*Math.pow(diffuse,1.6)+(.35<span class="keyword">...</span></span></div>
+        <div class="code-line"><span class="line-num">23</span><span class="code-content">    <span class="keyword">for</span> i <span class="keyword">in</span> range(k):</span></div>
+        <div class="code-line"><span class="line-num">24</span><span class="code-content">        <span class="keyword">for</span> u, v <span class="keyword">in</span> grid(16, 13):</span></div>
+        <div class="code-line"><span class="line-num">25</span><span class="code-content">            p, n = petal(layer, i, u, v, bloom), r</span></div>
+        <div class="code-line"><span class="line-num">26</span><span class="code-content">            x, y, depth = project(p, yaw=t * 0.</span></div>
+        <div class="code-line"><span class="line-num">27</span><span class="code-content">            <span class="keyword">if</span> depth &lt; zbuf[y][x]:</span></div>
+        <div class="code-line"><span class="line-num">28</span><span class="code-content">                zbuf[y][x] = depth</span></div>
     </div>
 
     <script>
-        const canvas = document.getElementById('heartCanvas');
+        const canvas = document.getElementById('bloomCanvas');
         const ctx = canvas.getContext('2d');
+        const W = 520, H = 430;
+        canvas.width = W;
+        canvas.height = H;
 
-        const width = 500;
-        const height = 400;
-        canvas.width = width;
-        canvas.height = height;
+        const WORDS = ["для тебя", "тебя*для", "*тебя*", "для*тебя", "тебя:для"];
+        const particles = [];
+        const N = 520;
 
-        const words = ["КОНЕЦ", "THE END", "КОНЕЦ", "END", "ФИНАЛ"];
-        let particles = [];
-        let animationFrame;
-        let time = 0;
-
-        function getHeartPoint(t) {
+        // форма бутона/сердца из слов
+        function heartShape(t) {
             const x = 16 * Math.pow(Math.sin(t), 3);
             const y = -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t));
             return { x, y };
         }
 
-        function initHeart() {
-            particles = [];
-            const numPoints = 650;
-            const scale = 10.5;
-
-            for (let i = 0; i < numPoints; i++) {
-                const t = (i / numPoints) * Math.PI * 2;
-                const point = getHeartPoint(t);
-
-                const randomInner = Math.random();
-                const radiusMultiplier = randomInner > 0.7 ? Math.sqrt(randomInner) : 1; 
-                
-                const cx = width / 2 + point.x * scale * radiusMultiplier;
-                const cy = height / 2 + point.y * scale * radiusMultiplier;
-
+        function init() {
+            particles.length = 0;
+            const scale = 10.2;
+            for (let i = 0; i < N; i++) {
+                const t = (i / N) * Math.PI * 2;
+                const p = heartShape(t);
+                const inner = Math.random() * 0.85 + 0.15;
+                const r = Math.sqrt(inner);
+                const x = W/2 + p.x * scale * r;
+                const y = H/2 + p.y * scale * r;
                 particles.push({
-                    x: cx,
-                    y: cy,
-                    baseX: cx,
-                    baseY: cy,
-                    word: words[Math.floor(Math.random() * words.length)],
-                    alpha: 0.3 + Math.random() * 0.7,
-                    size: 6 + Math.random() * 4,
-                    offset: Math.random() * Math.PI * 2,
-                    speed: 0.01 + Math.random() * 0.02
+                    bx: x,
+                    by: y,
+                    x,
+                    y,
+                    z: Math.random(),
+                    word: WORDS[(Math.random() * WORDS.length) | 0],
+                    size: 7 + Math.random() * 5,
+                    alpha: 0.35 + Math.random() * 0.65,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: 0.008 + Math.random() * 0.018
                 });
             }
         }
 
-        function drawHeart() {
-            ctx.clearRect(0, 0, width, height);
+        let time = 0;
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
             time += 1;
 
-            const gradient = ctx.createRadialGradient(width/2, height/2, 10, width/2, height/2, 200);
-            gradient.addColorStop(0, 'rgba(240, 98, 146, 0.15)');
-            gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, width, height);
+            // мягкое свечение
+            const g = ctx.createRadialGradient(W/2, H/2, 20, W/2, H/2, 230);
+            g.addColorStop(0, 'rgba(255, 40, 110, 0.12)');
+            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
 
-            particles.forEach(p => {
-                const pulse = Math.sin(time * p.speed + p.offset) * 2;
-                
+            // сортировка по z (эффект глубины)
+            const sorted = particles.slice().sort((a, b) => a.z - b.z);
+
+            sorted.forEach(p => {
+                const pulse = Math.sin(time * p.speed + p.phase) * 2.2;
+                const wave = Math.sin(time * 0.015 + p.phase) * 3;
+
                 ctx.font = `bold ${p.size}px 'Rubik', sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                
-                const colorIntensity = Math.floor(180 + Math.sin(time * 0.02 + p.offset) * 75);
-                ctx.fillStyle = `rgba(255, ${colorIntensity}, ${colorIntensity + 20}, ${p.alpha})`;
-                
-                ctx.fillText(p.word, p.x + pulse, p.y + pulse);
+
+                const glow = Math.floor(170 + Math.sin(time * 0.03 + p.phase) * 70);
+                ctx.fillStyle = `rgba(255, ${glow}, ${glow + 35}, ${p.alpha})`;
+
+                ctx.fillText(p.word, p.x + pulse + wave, p.y + pulse * 0.6 + wave * 0.3);
             });
 
-            animationFrame = requestAnimationFrame(drawHeart);
+            requestAnimationFrame(draw);
         }
 
-        initHeart();
-        drawHeart();
+        init();
+        draw();
 
-        function resetAnimation() {
-            cancelAnimationFrame(animationFrame);
+        // перезапуск по клику
+        canvas.addEventListener('click', () => {
             time = 0;
-            initHeart();
-            drawHeart();
-        }
-
-        function goBack() {
-            if (confirm("Вернуться назад?")) {
-                window.history.back();
-            }
-        }
+            init();
+        });
     </script>
 </body>
 </html>
