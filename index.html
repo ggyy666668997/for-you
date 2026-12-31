@@ -1,3 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Для тебя</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #050507;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Courier New', Courier, monospace;
+  }
+  #header {
+    color: #d2b4be;
+    font-size: 16px;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-align: center;
+    user-select: none;
+  }
+  #rose {
+    font-size: clamp(7px, 2.2vw, 13px);
+    line-height: 1.05;
+    letter-spacing: 0.5px;
+    white-space: pre;
+    user-select: none;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div id="header">для тебя:|</div>
+  <pre id="rose"></pre>
+
+<script>
+const PHRASE = "для•тебя•";
+const SHADE_CHARS = ".:*+xX%#@";
+const roseEl = document.getElementById("rose");
+
+function getColor(shade) {
+  if (shade < 0.2) return "#4b0a1e";
+  if (shade < 0.4) return "#821432";
+  if (shade < 0.6) return "#c3234b";
+  if (shade < 0.8) return "#eb416e";
+  return "#ff789b";
+}
+
+function render(bloom, angleY) {
+  const width = 68;
+  const height = 34;
+  const zBuf = Array.from({ length: height }, () => new Float32Array(width).fill(-1e9));
+  const cBuf = Array.from({ length: height }, () => new Array(width).fill(" "));
+  const colBuf = Array.from({ length: height }, () => new Array(width).fill(""));
+
+  const layers = 14;
+  const petals = 5;
+
+  for (let layer = 0; layer < layers; layer++) {
+    const lr = layer / (layers - 1);
+    const tilt = (0.18 + 1.15 * Math.pow(lr, 1.3)) * bloom;
+    const lRad = 0.25 + 1.05 * lr;
+    const lHeight = 0.65 - 0.85 * Math.pow(lr, 1.1);
+
+    for (let p = 0; p < petals; p++) {
+      const phiCenter = p * (2 * Math.PI / petals) + layer * 2.39996;
+
+      for (let iu = 0; iu < 18; iu++) {
+        const u = iu / 17.0;
+        const pWidth = Math.pow(Math.sin(Math.PI * u), 0.72) * (0.42 + 0.35 * lr);
+
+        for (let iv = -10; iv <= 10; iv++) {
+          const v = iv / 10.0;
+          const r = lRad * (0.2 + 0.85 * u) * Math.sin(tilt + 0.35 * u);
+          const y = lHeight + lRad * (0.2 + 0.85 * u) * Math.cos(tilt + 0.35 * u) - 0.18 * v * v * u;
+          const phi = phiCenter + v * pWidth;
+
+          const x = r * Math.cos(phi);
+          const z = r * Math.sin(phi);
+
+          const xr = x * Math.cos(angleY) - z * Math.sin(angleY);
+          const zr = x * Math.sin(angleY) + z * Math.cos(angleY);
+
+          const nx = Math.cos(phi + angleY) * Math.sin(tilt);
+          const ny = Math.cos(tilt);
+          const nz = Math.sin(phi + angleY) * Math.sin(tilt);
+
+          const light = nx * (-0.45) + ny * 0.65 + nz * 0.60;
+          const shade = Math.max(0.05, Math.min(1.0, (light + 0.6) * 0.65 + u * 0.25));
+
+          const scale = 22.0 / (zr + 3.6);
+          const sx = Math.floor(width / 2 + xr * scale * 1.95);
+          const sy = Math.floor(height / 2 - y * scale + 2);
+
+          if (sx >= 0 && sx < width && sy >= 0 && sy < height) {
+            if (zr > zBuf[sy][sx]) {
+              zBuf[sy][sx] = zr;
+              cBuf[sy][sx] = shade > 0.26
+                ? PHRASE[(sx + sy * 3) % PHRASE.length]
+                : SHADE_CHARS[Math.floor(shade * (SHADE_CHARS.length - 1))];
+              colBuf[sy][sx] = getColor(shade);
+            }
+          }
+        }
+      }
+    }
+  }
+
   let html = "";
   for (let y = 0; y < height; y++) {
     let row = "";
@@ -25,4 +140,4 @@ function loop() {
 loop();
 </script>
 </body>
-  </html>
+</html>
