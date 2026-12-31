@@ -1,4 +1,4 @@
-
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -20,16 +20,16 @@
   }
   #header {
     color: #d2b4be;
-    font-size: 16px;
+    font-size: 18px;
     letter-spacing: 2px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
     text-align: center;
     user-select: none;
   }
   #rose {
-    font-size: clamp(7px, 2.2vw, 13px);
-    line-height: 1.05;
-    letter-spacing: 0.5px;
+    font-size: clamp(9px, 2.7vw, 15px);
+    line-height: 1.02;
+    letter-spacing: 0.2px;
     white-space: pre;
     user-select: none;
     text-align: center;
@@ -42,44 +42,45 @@
 
 <script>
 const PHRASE = "для•тебя•";
-const SHADE_CHARS = ".:*+xX%#@";
 const roseEl = document.getElementById("rose");
 
 function getColor(shade) {
-  if (shade < 0.2) return "#4b0a1e";
-  if (shade < 0.4) return "#821432";
-  if (shade < 0.6) return "#c3234b";
-  if (shade < 0.8) return "#eb416e";
-  return "#ff789b";
+  if (shade < 0.22) return "#380614";
+  if (shade < 0.38) return "#6e0d28";
+  if (shade < 0.55) return "#a81940";
+  if (shade < 0.72) return "#de3562";
+  if (shade < 0.86) return "#f7638b";
+  return "#ff9cb8";
 }
 
 function render(bloom, angleY) {
-  const width = 68;
+  const width = 64;
   const height = 34;
   const zBuf = Array.from({ length: height }, () => new Float32Array(width).fill(-1e9));
   const cBuf = Array.from({ length: height }, () => new Array(width).fill(" "));
   const colBuf = Array.from({ length: height }, () => new Array(width).fill(""));
 
-  const layers = 14;
+  const layers = 16;
   const petals = 5;
 
   for (let layer = 0; layer < layers; layer++) {
     const lr = layer / (layers - 1);
-    const tilt = (0.18 + 1.15 * Math.pow(lr, 1.3)) * bloom;
-    const lRad = 0.25 + 1.05 * lr;
-    const lHeight = 0.65 - 0.85 * Math.pow(lr, 1.1);
+    const tilt = (0.22 + 1.28 * Math.pow(lr, 1.15)) * bloom;
+    const lRad = 0.32 + 1.35 * lr;
+    const lHeight = 0.75 - 1.05 * Math.pow(lr, 1.05);
 
     for (let p = 0; p < petals; p++) {
       const phiCenter = p * (2 * Math.PI / petals) + layer * 2.39996;
 
-      for (let iu = 0; iu < 18; iu++) {
-        const u = iu / 17.0;
-        const pWidth = Math.pow(Math.sin(Math.PI * u), 0.72) * (0.42 + 0.35 * lr);
+      for (let iu = 0; iu < 22; iu++) {
+        const u = iu / 21.0;
+        const pWidth = Math.pow(Math.sin(Math.PI * u), 0.65) * (0.52 + 0.42 * lr);
 
-        for (let iv = -10; iv <= 10; iv++) {
-          const v = iv / 10.0;
-          const r = lRad * (0.2 + 0.85 * u) * Math.sin(tilt + 0.35 * u);
-          const y = lHeight + lRad * (0.2 + 0.85 * u) * Math.cos(tilt + 0.35 * u) - 0.18 * v * v * u;
+        for (let iv = -12; iv <= 12; iv++) {
+          const v = iv / 12.0;
+          const curl = 0.22 * Math.sin(u * Math.PI) * (1 - v * v);
+          const r = lRad * (0.18 + 0.92 * u) * Math.sin(tilt + 0.4 * u) + curl;
+          const y = lHeight + lRad * (0.18 + 0.92 * u) * Math.cos(tilt + 0.4 * u) - 0.22 * v * v * u;
           const phi = phiCenter + v * pWidth;
 
           const x = r * Math.cos(phi);
@@ -88,23 +89,19 @@ function render(bloom, angleY) {
           const xr = x * Math.cos(angleY) - z * Math.sin(angleY);
           const zr = x * Math.sin(angleY) + z * Math.cos(angleY);
 
-          const nx = Math.cos(phi + angleY) * Math.sin(tilt);
-          const ny = Math.cos(tilt);
-          const nz = Math.sin(phi + angleY) * Math.sin(tilt);
+          const edgeShadow = 1.0 - 0.45 * (v * v);
+          const innerShadow = 0.35 + 0.65 * Math.pow(u, 0.7);
+          const light = Math.cos(phi + angleY - 0.6) * 0.35 + 0.65;
+          const shade = Math.max(0.05, Math.min(1.0, light * edgeShadow * innerShadow * (0.55 + 0.45 * lr)));
 
-          const light = nx * (-0.45) + ny * 0.65 + nz * 0.60;
-          const shade = Math.max(0.05, Math.min(1.0, (light + 0.6) * 0.65 + u * 0.25));
-
-          const scale = 22.0 / (zr + 3.6);
-          const sx = Math.floor(width / 2 + xr * scale * 1.95);
+          const scale = 25.0 / (zr + 3.4);
+          const sx = Math.floor(width / 2 + xr * scale * 1.9);
           const sy = Math.floor(height / 2 - y * scale + 2);
 
           if (sx >= 0 && sx < width && sy >= 0 && sy < height) {
             if (zr > zBuf[sy][sx]) {
               zBuf[sy][sx] = zr;
-              cBuf[sy][sx] = shade > 0.26
-                ? PHRASE[(sx + sy * 3) % PHRASE.length]
-                : SHADE_CHARS[Math.floor(shade * (SHADE_CHARS.length - 1))];
+              cBuf[sy][sx] = shade > 0.16 ? PHRASE[(sx + sy * 3) % PHRASE.length] : ".";
               colBuf[sy][sx] = getColor(shade);
             }
           }
@@ -118,26 +115,23 @@ function render(bloom, angleY) {
     let row = "";
     for (let x = 0; x < width; x++) {
       const ch = cBuf[y][x];
-      if (ch === " ") {
-        row += " ";
-      } else {
-        row += `<span style="color:${colBuf[y][x]}">${ch}</span>`;
-      }
+      row += ch === " " ? " " : `<span style="color:${colBuf[y][x]}">${ch}</span>`;
     }
     html += row + "\n";
   }
   roseEl.innerHTML = html;
 }
 
-let t = 0;
+let t = 1.8;
 function loop() {
-  const bloom = 0.35 + 0.65 * (0.5 - 0.5 * Math.cos(t * 0.7));
+  const bloom = 0.72 + 0.28 * (0.5 - 0.5 * Math.cos(t * 0.65));
   const angleY = t * 0.45;
   render(bloom, angleY);
-  t += 0.05;
+  t += 0.04;
   requestAnimationFrame(loop);
 }
 loop();
 </script>
 </body>
-</html
+</html>
+
